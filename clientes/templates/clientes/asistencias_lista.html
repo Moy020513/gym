@@ -1,0 +1,85 @@
+{% extends 'clientes/base.html' %}
+
+{% block title %}Asistencias - Gimnasio{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h1 class="text-white"><i class="bi bi-calendar-check"></i> Asistencias</h1>
+    </div>
+    <div class="col-md-6 text-end">
+        <a href="{% url 'asistencia_crear' %}" class="btn btn-navbar">
+            <i class="bi bi-plus-circle"></i> Registrar Asistencia
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Fecha</th>
+                        <th>Entrada</th>
+                        <th>Salida</th>
+                        <th>Duración</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for asistencia in asistencias %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'cliente_detalle' asistencia.cliente.id %}" class="text-decoration-none">
+                                {{ asistencia.cliente.nombre_completo }}
+                            </a>
+                        </td>
+                        <td>{{ asistencia.fecha_hora_entrada|date:"d/m/Y" }}</td>
+                        <td>{{ asistencia.fecha_hora_entrada|date:"H:i" }}</td>
+                        <td>
+                            {% if asistencia.fecha_hora_salida %}
+                                {{ asistencia.fecha_hora_salida|date:"H:i" }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if asistencia.duracion %}
+                                {{ asistencia.duracion }} min
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if asistencia.fecha_hora_salida %}
+                                <span class="badge bg-secondary">Finalizada</span>
+                            {% else %}
+                                <span class="badge bg-success">En gimnasio</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'asistencia_editar' asistencia.id %}" class="btn btn-sm btn-warning">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'asistencia_eliminar' asistencia.id %}" class="btn btn-sm btn-danger">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                            <p>No hay asistencias registradas</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

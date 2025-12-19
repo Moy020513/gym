@@ -1,0 +1,230 @@
+{% extends 'clientes/base.html' %}
+
+{% block title %}Dashboard - Gimnasio{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="text-white mb-4">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </h1>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <h3>{{ total_clientes }}</h3>
+            <p><i class="bi bi-people-fill"></i> Total Clientes</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card success">
+            <h3>{{ clientes_activos }}</h3>
+            <p><i class="bi bi-check-circle-fill"></i> Clientes Activos</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card danger">
+            <h3>{{ clientes_vencidos }}</h3>
+            <p><i class="bi bi-exclamation-triangle-fill"></i> Pagos Vencidos</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card warning">
+            <h3>{{ asistencias_hoy }}</h3>
+            <p><i class="bi bi-calendar-check-fill"></i> Asistencias Hoy</p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-exclamation-circle-fill"></i> Clientes con Pago Próximo a Vencer</h5>
+            </div>
+            <div class="card-body">
+                {% if clientes_proximos_vencer %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Vencimiento</th>
+                                    <th>Días</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cliente in clientes_proximos_vencer %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'cliente_detalle' cliente.id %}" class="text-decoration-none">
+                                            {{ cliente.nombre_completo }}
+                                        </a>
+                                    </td>
+                                    <td>{{ cliente.fecha_proxima_mensualidad|date:"d/m/Y" }}</td>
+                                    <td>
+                                        <span class="badge badge-proximo">
+                                            {{ cliente.dias_vencimiento }} días
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if hay_mas_proximos %}
+                        <div class="text-end mt-2">
+                            <a href="{% url 'clientes_proximos_vencer_lista' %}" class="btn btn-sm btn-outline-primary">VER TODOS</a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted text-center py-3">
+                        <i class="bi bi-check-circle"></i> No hay pagos próximos a vencer
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="bi bi-x-circle-fill"></i> Clientes con Pago Vencido</h5>
+            </div>
+            <div class="card-body">
+                {% if clientes_vencidos_lista %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Vencido</th>
+                                    <th>Días</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cliente in clientes_vencidos_lista %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'cliente_detalle' cliente.id %}" class="text-decoration-none">
+                                            {{ cliente.nombre_completo }}
+                                        </a>
+                                    </td>
+                                    <td>{{ cliente.fecha_proxima_mensualidad|date:"d/m/Y" }}</td>
+                                    <td>
+                                        <span class="badge badge-vencido">
+                                            {% if cliente.dias_vencimiento < 0 %}
+                                                Hace {{ cliente.dias_vencimiento|add:"1"|slice:"1:" }} días
+                                            {% else %}
+                                                Vencido
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if hay_mas_vencidos %}
+                        <div class="text-end mt-2">
+                            <a href="{% url 'clientes_vencidos_lista' %}" class="btn btn-sm btn-outline-danger">VER TODOS</a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted text-center py-3">
+                        <i class="bi bi-check-circle"></i> No hay pagos vencidos
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Últimas Asistencias</h5>
+            </div>
+            <div class="card-body">
+                {% if ultimas_asistencias %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Entrada</th>
+                                    <th>Salida</th>
+                                    <th>Duración</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for asistencia in ultimas_asistencias %}
+                                <tr>
+                                    <td>{{ asistencia.cliente.nombre_completo }}</td>
+                                    <td>{{ asistencia.fecha_hora_entrada|date:"d/m/Y H:i" }}</td>
+                                    <td>
+                                        {% if asistencia.fecha_hora_salida %}
+                                            {{ asistencia.fecha_hora_salida|date:"H:i" }}
+                                        {% else %}
+                                            <span class="badge bg-success">En gimnasio</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if asistencia.duracion %}
+                                            {{ asistencia.duracion }} min
+                                        {% else %}
+                                            -
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center py-3">No hay asistencias registradas</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-4">
+    <div class="col-md-4">
+        <a href="{% url 'clientes_lista' %}" class="text-decoration-none">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-people-fill text-primary" style="font-size: 3rem;"></i>
+                    <h5 class="mt-3">Gestionar Clientes</h5>
+                    <p class="text-muted">Ver, agregar y editar clientes</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{% url 'pagos_lista' %}" class="text-decoration-none">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-cash-coin text-success" style="font-size: 3rem;"></i>
+                    <h5 class="mt-3">Registrar Pagos</h5>
+                    <p class="text-muted">Ver y registrar mensualidades</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a href="{% url 'asistencias_lista' %}" class="text-decoration-none">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-calendar-check text-info" style="font-size: 3rem;"></i>
+                    <h5 class="mt-3">Control de Asistencias</h5>
+                    <p class="text-muted">Registrar entradas y salidas</p>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+{% endblock %}

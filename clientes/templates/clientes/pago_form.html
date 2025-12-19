@@ -1,0 +1,224 @@
+{% extends 'clientes/base.html' %}
+
+{% block title %}{% if form.instance.pk %}Editar Pago{% else %}Nuevo Pago{% endif %} - Gimnasio{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8 offset-md-2">
+        <h1 class="text-white mb-4">
+            <i class="bi bi-cash-coin"></i>
+            {% if form.instance.pk %}
+                Editar Pago
+            {% else %}
+                Registrar Nuevo Pago
+            {% endif %}
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <strong><i class="bi bi-exclamation-triangle"></i> Error:</strong>
+                            {% for error in form.non_field_errors %}
+                                <p class="mb-0">{{ error }}</p>
+                            {% endfor %}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endif %}
+
+                    {% if cliente_seleccionado %}
+                    <div class="alert alert-info mb-4" role="alert">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-person-badge" style="font-size: 1.5rem;"></i>
+                            <div>
+                                <strong>{{ cliente_seleccionado.nombre_completo }}</strong><br>
+                                <small>Email: {{ cliente_seleccionado.email }} | Tel: {{ cliente_seleccionado.telefono }}</small><br>
+                                <small>Membresía: {{ cliente_seleccionado.get_tipo_membresia_display }} | Estado: {{ cliente_seleccionado.get_estado_display }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <h5 class="mb-3">Información del Pago</h5>
+                    
+                    {% if cliente_seleccionado %}
+                        <input type="hidden" name="cliente" value="{{ cliente_seleccionado.id }}">
+                    {% else %}
+                        <div class="mb-3">
+                            <label for="{{ form.cliente.id_for_label }}" class="form-label">
+                                Cliente <span class="text-danger">*</span>
+                            </label>
+                            {{ form.cliente }}
+                            {% if form.cliente.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.cliente.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.fecha_pago.id_for_label }}" class="form-label">
+                                Fecha de Pago <span class="text-danger">*</span>
+                            </label>
+                            {{ form.fecha_pago }}
+                            {% if form.fecha_pago.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.fecha_pago.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.monto.id_for_label }}" class="form-label">
+                                Monto <span class="text-danger">*</span>
+                            </label>
+                            {{ form.monto }}
+                            {% if form.monto.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.monto.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.metodo_pago.id_for_label }}" class="form-label">
+                                Método de Pago <span class="text-danger">*</span>
+                            </label>
+                            {{ form.metodo_pago }}
+                            {% if form.metodo_pago.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.metodo_pago.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.recibo_numero.id_for_label }}" class="form-label">
+                                Número de Recibo
+                            </label>
+                            {{ form.recibo_numero }}
+                            {% if form.recibo_numero.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.recibo_numero.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.periodo_pagado.id_for_label }}" class="form-label">
+                            Período Pagado <span class="text-danger">*</span>
+                        </label>
+                        {{ form.periodo_pagado }}
+                        {% if form.periodo_pagado.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.periodo_pagado.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <hr>
+                    <h5 class="mb-3">Vigencia</h5>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.fecha_inicio_vigencia.id_for_label }}" class="form-label">
+                                Inicio de Vigencia <span class="text-danger">*</span>
+                            </label>
+                            {{ form.fecha_inicio_vigencia }}
+                            {% if form.fecha_inicio_vigencia.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.fecha_inicio_vigencia.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.fecha_fin_vigencia.id_for_label }}" class="form-label">
+                                Fin de Vigencia <span class="text-danger">*</span>
+                            </label>
+                            {{ form.fecha_fin_vigencia }}
+                            {% if form.fecha_fin_vigencia.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.fecha_fin_vigencia.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.notas.id_for_label }}" class="form-label">
+                            Notas
+                        </label>
+                        {{ form.notas }}
+                        {% if form.notas.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.notas.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <hr>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-navbar btn-lg">
+                            <i class="bi bi-check-circle"></i>
+                            {% if form.instance.pk %}
+                                Actualizar Pago
+                            {% else %}
+                                Registrar Pago
+                            {% endif %}
+                        </button>
+                        {% if cliente_seleccionado %}
+                            <a href="{% url 'cliente_detalle' cliente_seleccionado.id %}" class="btn btn-secondary btn-lg">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </a>
+                        {% else %}
+                            <a href="{% url 'pagos_lista' %}" class="btn btn-secondary btn-lg">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% if clientes_ultimo_pago %}
+{{ clientes_ultimo_pago|json_script:"clientes-ultimo-pago-data" }}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const dataEl = document.getElementById('clientes-ultimo-pago-data');
+    const clientesUltimo = dataEl ? JSON.parse(dataEl.textContent) : {};
+    const periodoInput = document.getElementById('id_periodo_pagado');
+    const clienteHidden = document.querySelector('input[name="cliente"]');
+    const clienteSelect = document.getElementById('id_cliente');
+
+    const aplicarPeriodo = (clienteId) => {
+        if (!clienteId || !periodoInput) return;
+        const info = clientesUltimo[clienteId];
+        if (!info) return;
+        if (info.periodo && !periodoInput.value) {
+            periodoInput.value = info.periodo;
+        }
+    };
+
+    const inicial = (clienteHidden && clienteHidden.value) || (clienteSelect && clienteSelect.value);
+    aplicarPeriodo(inicial);
+
+    if (clienteSelect) {
+        clienteSelect.addEventListener('change', (e) => {
+            aplicarPeriodo(e.target.value);
+        });
+    }
+});
+</script>
+{% endif %}
+{% endblock %}

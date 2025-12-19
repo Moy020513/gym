@@ -1,0 +1,124 @@
+{% extends 'clientes/base.html' %}
+
+{% block title %}{% if form.instance.pk %}Editar Asistencia{% else %}Registrar Asistencia{% endif %} - Gimnasio{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8 offset-md-2">
+        <h1 class="text-white mb-4">
+            <i class="bi bi-calendar-check"></i>
+            {% if form.instance.pk %}
+                Editar Asistencia
+            {% else %}
+                Registrar Asistencia
+            {% endif %}
+        </h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <strong><i class="bi bi-exclamation-triangle"></i> Error:</strong>
+                            {% for error in form.non_field_errors %}
+                                <p class="mb-0">{{ error }}</p>
+                            {% endfor %}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endif %}
+
+                    {% if cliente_seleccionado %}
+                    <div class="alert alert-info mb-4" role="alert">
+                        <div class="d-flex align-items-center gap-3">
+                            <i class="bi bi-person-badge" style="font-size: 1.5rem;"></i>
+                            <div>
+                                <strong>{{ cliente_seleccionado.nombre_completo }}</strong><br>
+                                <small>Email: {{ cliente_seleccionado.email }} | Tel: {{ cliente_seleccionado.telefono }}</small><br>
+                                <small>Membresía: {{ cliente_seleccionado.get_tipo_membresia_display }} | Estado: {{ cliente_seleccionado.get_estado_display }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" name="cliente" value="{{ cliente_seleccionado.id }}">
+                    {% else %}
+                    <div class="mb-3">
+                        <label for="{{ form.cliente.id_for_label }}" class="form-label">
+                            Cliente <span class="text-danger">*</span>
+                        </label>
+                        {{ form.cliente }}
+                        {% if form.cliente.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.cliente.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.fecha_hora_entrada.id_for_label }}" class="form-label">
+                                Hora de Entrada <span class="text-danger">*</span>
+                            </label>
+                            {{ form.fecha_hora_entrada }}
+                            {% if form.fecha_hora_entrada.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.fecha_hora_entrada.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.fecha_hora_salida.id_for_label }}" class="form-label">
+                                Hora de Salida
+                            </label>
+                            {{ form.fecha_hora_salida }}
+                            {% if form.fecha_hora_salida.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.fecha_hora_salida.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.notas.id_for_label }}" class="form-label">
+                            Notas
+                        </label>
+                        {{ form.notas }}
+                        {% if form.notas.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.notas.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <hr>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-navbar btn-lg">
+                            <i class="bi bi-check-circle"></i>
+                            {% if form.instance.pk %}
+                                Actualizar Asistencia
+                            {% else %}
+                                Registrar Asistencia
+                            {% endif %}
+                        </button>
+                        {% if cliente_seleccionado %}
+                            <a href="{% url 'cliente_detalle' cliente_seleccionado.id %}" class="btn btn-secondary btn-lg">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </a>
+                        {% else %}
+                            <a href="{% url 'asistencias_lista' %}" class="btn btn-secondary btn-lg">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

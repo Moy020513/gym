@@ -1,0 +1,56 @@
+{% extends 'clientes/base.html' %}
+
+{% block title %}Clientes Vencidos{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="text-white mb-4">
+            <i class="bi bi-x-circle-fill"></i> Clientes con Pago Vencido
+        </h1>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if clientes %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Vencido</th>
+                            <th>Días</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cliente in clientes %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'cliente_detalle' cliente.id %}" class="text-decoration-none">
+                                    {{ cliente.nombre_completo }}
+                                </a>
+                            </td>
+                            <td>{{ cliente.fecha_proxima_mensualidad|date:"d/m/Y" }}</td>
+                            <td>
+                                <span class="badge badge-vencido">
+                                    {% if cliente.dias_vencimiento < 0 %}
+                                        Hace {{ cliente.dias_vencimiento|add:"1"|slice:"1:" }} días
+                                    {% else %}
+                                        Vencido
+                                    {% endif %}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted text-center py-3">
+                <i class="bi bi-check-circle"></i> No hay pagos vencidos
+            </p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'clientes/base.html' %}
+
+{% block title %}Clientes Próximos a Vencer{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="text-white mb-4">
+            <i class="bi bi-exclamation-circle-fill"></i> Clientes con Pago Próximo a Vencer
+        </h1>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if clientes %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Vencimiento</th>
+                            <th>Días</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cliente in clientes %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'cliente_detalle' cliente.id %}" class="text-decoration-none">
+                                    {{ cliente.nombre_completo }}
+                                </a>
+                            </td>
+                            <td>{{ cliente.fecha_proxima_mensualidad|date:"d/m/Y" }}</td>
+                            <td>
+                                <span class="badge badge-proximo">
+                                    {{ cliente.dias_vencimiento }} días
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted text-center py-3">
+                <i class="bi bi-check-circle"></i> No hay pagos próximos a vencer
+            </p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

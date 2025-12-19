@@ -1,0 +1,90 @@
+{% extends 'clientes/base.html' %}
+
+{% block title %}Clientes - Gimnasio{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h1 class="text-white"><i class="bi bi-people-fill"></i> Clientes</h1>
+    </div>
+    <div class="col-md-6 text-end">
+        <a href="{% url 'cliente_crear' %}" class="btn btn-navbar">
+            <i class="bi bi-plus-circle"></i> Nuevo Cliente
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Teléfono</th>
+                        <th>Email</th>
+                        <th>Membresía</th>
+                        <th>Estado</th>
+                        <th>Próximo Pago</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cliente in clientes %}
+                    <tr>
+                        <td>
+                            <strong>{{ cliente.nombre_completo }}</strong>
+                        </td>
+                        <td>{{ cliente.telefono }}</td>
+                        <td>{{ cliente.email }}</td>
+                        <td>
+                            <span class="badge bg-info">{{ cliente.get_tipo_membresia_display }}</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-{{ cliente.estado }}">
+                                {{ cliente.get_estado_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if cliente.fecha_proxima_mensualidad %}
+                                {{ cliente.fecha_proxima_mensualidad|date:"d/m/Y" }}
+                                {% if cliente.dias_vencimiento < 0 %}
+                                    <span class="badge badge-vencido">Vencido</span>
+                                {% elif cliente.dias_vencimiento <= 7 %}
+                                    <span class="badge badge-proximo">{{ cliente.dias_vencimiento }} días</span>
+                                {% else %}
+                                    <span class="badge badge-vigente">{{ cliente.dias_vencimiento }} días</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="text-muted">Sin pago</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'cliente_detalle' cliente.id %}" class="btn btn-sm btn-info">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{% url 'cliente_editar' cliente.id %}" class="btn btn-sm btn-warning">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'cliente_eliminar' cliente.id %}" class="btn btn-sm btn-danger">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                            <p>No hay clientes registrados</p>
+                            <a href="{% url 'cliente_crear' %}" class="btn btn-navbar">
+                                <i class="bi bi-plus-circle"></i> Agregar Primer Cliente
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

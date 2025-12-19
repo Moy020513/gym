@@ -1,0 +1,82 @@
+{% extends 'clientes/base.html' %}
+
+{% block title %}Pagos - Gimnasio{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h1 class="text-white"><i class="bi bi-cash-coin"></i> Pagos</h1>
+    </div>
+    <div class="col-md-6 text-end">
+        <a href="{% url 'pago_crear' %}" class="btn btn-navbar">
+            <i class="bi bi-plus-circle"></i> Registrar Pago
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Monto</th>
+                        <th>Método</th>
+                        <th>Período</th>
+                        <th>Vigencia</th>
+                        <th>Recibo</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pago in pagos %}
+                    <tr>
+                        <td>{{ pago.fecha_pago|date:"d/m/Y" }}</td>
+                        <td>
+                            <a href="{% url 'cliente_detalle' pago.cliente.id %}" class="text-decoration-none">
+                                {{ pago.cliente.nombre_completo }}
+                            </a>
+                        </td>
+                        <td><strong>${{ pago.monto }}</strong></td>
+                        <td>
+                            <span class="badge bg-secondary">{{ pago.get_metodo_pago_display }}</span>
+                        </td>
+                        <td>{{ pago.periodo_pagado }}</td>
+                        <td>
+                            <small>
+                                {{ pago.fecha_inicio_vigencia|date:"d/m/Y" }} - 
+                                {{ pago.fecha_fin_vigencia|date:"d/m/Y" }}
+                            </small>
+                        </td>
+                        <td>
+                            {% if pago.recibo_numero %}
+                                <span class="badge bg-info">{{ pago.recibo_numero }}</span>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'pago_editar' pago.id %}" class="btn btn-sm btn-warning">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{% url 'pago_eliminar' pago.id %}" class="btn btn-sm btn-danger">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                            <p>No hay pagos registrados</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
